@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkpoint Log</title>
+    <style>
+        :root { --primary:#3498db; --dark:#2c3e50; --success:#27ae60; --warning:#e67e22; --purple:#9b59b6; --gray:#95a5a6; --light:#f8f9fa; --border:#e0e0e6; --radius:12px; --shadow:0 4px 15px rgba(0,0,0,.1); --transition:all .3s ease; }
+        * { margin:0; padding:0; box-sizing:border-box; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,sans-serif; }
+        body { background:#f4f6f9; color:#333; padding:0; line-height:1.5; font-size:15px; }
+        .container { max-width:100%; margin:0; background:#fff; border-radius:var(--radius); box-shadow:var(--shadow); overflow:hidden; }
+        header { background:var(--dark); color:#fff; padding:14px; text-align:center; }
+        header h1 { font-size:1.4rem; margin-bottom:4px; }
+        .current-date { font-size:0.85rem; opacity:.9; }
+        .btn { padding:12px 16px; border:none; border-radius:8px; cursor:pointer; font-size:0.95rem; font-weight:600; transition:var(--transition); min-height:44px; display:flex; align-items:center; justify-content:center; white-space:nowrap; touch-action:manipulation; }
+        .btn:active { transform:scale(0.98); }
+        .btn-day { background:var(--primary); color:#fff; }
+        .btn-night { background:var(--dark); color:#fff; }
+        .btn-create { background:var(--success); color:#fff; }
+        .btn-export { background:var(--purple); color:#fff; }
+        .btn-import { background:#8e44ad; color:#fff; }
+        .btn-confirm { background:var(--success); color:#fff; margin-top:12px; width:100%; }
+        .btn-delete { background:none; color:#e74c3c; font-size:1.4rem; cursor:pointer; padding:6px; border:none; }
+        .btn-delete:hover { color:#c0392b; }
+        .btn-warning { background:var(--warning); color:#fff; }
+        .shift-controls { padding:16px; background:#ecf0f1; display:flex; justify-content:center; gap:10px; border-bottom:1px solid #ddd; flex-wrap:wrap; }
+        .shift-controls .btn { flex:1; min-width:120px; }
+        .add-shift-panel { display:none; padding:14px; background:#f0f0f0; border-radius:8px; margin:0 12px 12px; flex-direction:column; gap:10px; }
+        .add-shift-panel.active { display:flex; }
+        .date-input-group { display:flex; flex-direction:column; gap:8px; }
+        .date-input-group label { font-weight:600; font-size:0.9rem; color:var(--dark); }
+        .date-input-group input[type=date] { flex:1; padding:11px; border:1px solid var(--border); border-radius:6px; font-size:1rem; min-height:44px; }
+        .date-input-group .btn-group { display:flex; gap:8px; margin-top:8px; }
+        .export-panel, .import-panel { display:none; padding:14px; background:#f0f0f0; border-radius:8px; margin:12px 12px 0; }
+        .export-dates, .import-instructions { display:flex; flex-direction:row; gap:12px; align-items:center; }
+        .export-dates .date-group { display:flex; align-items:center; gap:6px; flex:1; }
+        .export-dates label { font-weight:600; color:var(--dark); font-size:0.9rem; white-space:nowrap; min-width:30px; }
+        .export-dates input[type=date] { flex:1; padding:11px; border:1px solid var(--border); border-radius:6px; font-size:1rem; }
+        .current-shift-hint { text-align:center; margin:10px 0; padding:0 0 16px 0; cursor:pointer; user-select:none; display:flex; flex-direction:column; align-items:center; gap:12px; }
+        .current-shift-hint-text { font-size:0.95rem; color:#7f8c8d; }
+        .toggle-arrow { display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; border-radius:50%; background:var(--primary); color:#fff; font-size:18px; font-weight:bold; transition:var(--transition); box-shadow:0 2px 6px rgba(52,152,219,0.3); }
+        .toggle-arrow:hover { transform:scale(1.1); }
+        .shifts-section { padding:12px; background:var(--light); border-bottom:1px solid #ddd; }
+        .shifts-section.hidden { display:none; }
+        .search-shift { margin-bottom:12px; }
+        .search-shift input[type=date] { width:100%; padding:12px; border:1px solid var(--border); border-radius:6px; font-size:1rem; min-height:44px; }
+        .shifts-list { list-style:none; display:flex; flex-direction:column; gap:10px; max-height:300px; overflow-y:auto; padding-right:6px; }
+        .shifts-list::-webkit-scrollbar { width:6px; }
+        .shifts-list::-webkit-scrollbar-track { background:#f1f1f1; border-radius:3px; }
+        .shifts-list::-webkit-scrollbar-thumb { background:#c1c1c1; border-radius:3px; }
+        .shift-item { background:#fff; border:1px solid var(--border); border-radius:8px; padding:12px 14px; cursor:pointer; transition:var(--transition); display:flex; justify-content:space-between; align-items:center; min-height:56px; position:relative; gap:8px; }
+        .shift-item:active { background:#f0f0f0; }
+        .shift-item.active { border-color:var(--success); background:#e8f5e9; font-weight:600; }
+        .shift-date { font-weight:600; color:var(--dark); font-size:0.95rem; }
+        .shift-type-text { font-size:0.8rem; font-weight:600; color:var(--dark); }
+        .shift-count { font-size:0.8rem; color:#7f8c8d; margin-left:6px; }
+        .active-shift-info { padding:10px 14px; background:#e8f5e9; border-bottom:1px solid #ddd; font-weight:600; color:var(--success); text-align:center; font-size:0.9rem; display:none; }
+        .employees-section { padding:12px; display:none; }
+        .employees-section.active { display:block; }
+        .add-visitor { margin-bottom:14px; }
+        .visitor-input-group { display:flex; flex-direction:column; gap:10px; }
+        .visitor-row { display:flex; gap:10px; }
+        .visitor-row input { flex:1; min-width:0; }
+        input[type=text], input[type=date] { padding:12px; border:1px solid var(--border); border-radius:6px; font-size:1rem; width:100%; min-height:44px; }
+        .add-visitor .btn { width:100%; min-height:48px; margin-top:6px; }
+        .add-visitor .btn-group { display:flex; flex-direction:column; gap:8px; }
+        .search-visitor { margin-bottom:14px; }
+        .search-visitor input { width:100%; }
+        .visitor-list { list-style:none; display:flex; flex-direction:column; gap:10px; }
+        .visitor-item { background:#fff; border:1px solid var(--border); border-radius:8px; padding:14px; transition:var(--transition); position: relative; }
+        .visitor-item.opened { background:#f9f9f9; }
+        .visitor-header { display:flex; flex-direction:column; gap:8px; }
+        .visitor-name, .visitor-iin, .visitor-times span { cursor: pointer; }
+        .visitor-name:hover, .visitor-iin:hover, .visitor-times span:hover { background-color: #f0f7ff; border-radius:4px; }
+        .visitor-name.editing, .visitor-iin.editing, .visitor-times span.editing {
+            background: #fff;
+            border: 1px solid var(--primary);
+            border-radius: 4px;
+            padding: 2px 6px;
+            outline: none;
+            font-size: 1.05rem;
+        }
+        .visitor-times span { display: inline-block; min-width: 60px; }
+        .visitor-departed { opacity:0.7; order:999; }
+        .btn-departure { background:var(--warning); color:#fff; font-size:0.85rem; padding:6px 10px; min-height:36px; display:none; }
+        .btn-departure.done { background:var(--gray); cursor:default; }
+        .no-visitors, .no-shifts { text-align:center; color:var(--gray); font-style:italic; padding:32px 16px; font-size:0.9rem; }
+        @media (min-width: 480px) {
+            .shift-controls { padding:16px 32px; }
+            .add-shift-panel { margin:0 32px 12px; }
+            .export-panel, .import-panel { margin:12px 32px 0; }
+            .visitor-row { flex-direction:row; }
+        }
+        @media (min-width: 768px) {
+            body { font-size:17px; }
+            header h1 { font-size:1.8rem; }
+            .btn { font-size:1.05rem; padding:13px 18px; }
+            .shift-item { padding:15px 18px; }
+            .shift-date { font-size:1.05rem; }
+            .visitor-name { font-size:1.2rem; }
+            .visitor-times, .visitor-iin { font-size:0.95rem; }
+            .current-shift-hint-text { font-size:1.1rem; }
+        }
+        @media (max-width: 360px) {
+            body { font-size:14px; }
+            .container { border-radius:8px; }
+            header h1 { font-size:1.3rem; }
+            .btn { font-size:0.9rem; padding:10px 12px; }
+            .shift-item { padding:10px 12px; font-size:0.9rem; gap:6px; }
+            .shift-date { font-size:0.9rem; }
+            .visitor-name { font-size:0.95rem; }
+            .visitor-times, .visitor-iin { font-size:0.8rem; }
+            .visitor-row { flex-direction:column; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>Checkpoint Log</h1>
+        <div class="current-date" id="currentDate"></div>
+    </header>
+    <div class="shift-controls">
+        <button class="btn btn-day" id="selectDay">Day</button>
+        <button class="btn btn-night" id="selectNight">Night</button>
+        <button class="btn btn-create" id="addShiftBtn">Add Shift</button>
+        <button class="btn btn-export" id="exportBtn">Export</button>
+        <button class="btn btn-import" id="importBtn">Import CSV</button>
+    </div>
+    <div class="add-shift-panel" id="addShiftPanel">
+        <div class="date-input-group">
+            <label>-shift date:</label>
+            <input type="date" id="newShiftDate">
+            <div class="btn-group">
+                <button class="btn btn-confirm" id="confirmAddShift">Create</button>
+                <button class="btn-delete" id="cancelAddShift">Cancel</button>
+            </div>
+        </div>
+    </div>
+    <div class="export-panel" id="exportPanel">
+        <div class="export-dates">
+            <div class="date-group">
+                <label>From:</label>
+                <input type="date" id="exportStart">
+            </div>
+            <div class="date-group">
+                <label>To:</label>
+                <input type="date" id="exportEnd">
+            </div>
+        </div>
+        <button class="btn btn-confirm" id="confirmExport">Download Excel</button>
+    </div>
+    <div class="import-panel" id="importPanel">
+        <div class="import-instructions">
+            <p style="margin:0; color:#2c3e50; font-size:0.9rem;">Upload CSV with columns: Date, Shift, Full Name, IIN, Arrived, Departed</p>
+        </div>
+        <input type="file" id="csvFile" accept=".csv,text/csv" style="margin-top:10px; width:100%;">
+        <button class="btn btn-confirm" id="confirmImport" style="margin-top:12px;">Import</button>
+    </div>
+    <div class="current-shift-hint" id="currentShiftHint">
+        <div class="current-shift-hint-text" id="currentShiftHintText">Mode: Day shift</div>
+        <span class="toggle-arrow" id="toggleArrow">↑</span>
+    </div>
+    <div class="shifts-section" id="shiftsSection">
+        <div class="search-shift">
+            <input type="date" id="searchShiftDate" placeholder="Search shift by date">
+        </div>
+        <ul class="shifts-list" id="shiftsList">
+            <li class="no-shifts">No shifts created</li>
+        </ul>
+    </div>
+    <div class="active-shift-info" id="activeShiftInfo">
+        Active shift: <span id="activeShiftText"></span>
+    </div>
+    <div class="employees-section" id="employeesSection">
+        <div class="add-visitor">
+            <div class="visitor-input-group">
+                <div class="visitor-row">
+                    <input type="text" id="visitorFIO" placeholder="Visitor Full Name" autocomplete="off">
+                    <input type="text" id="visitorIIN" placeholder="IIN (12 digits)" autocomplete="off" maxlength="12">
+                </div>
+                <div class="btn-group" id="visitorActionButtons" style="display:none;">
+                    <button class="btn btn-day" id="addVisitorBtn">Record Arrival</button>
+                    <button class="btn btn-warning" id="addDepartedBtn">Departed without entry</button>
+                </div>
+            </div>
+        </div>
+        <div class "search-visitor">
+            <input type="text" id="searchVisitor" placeholder="Search by name or IIN..." autocomplete="off">
+        </div>
+        <ul class="visitor-list" id="visitorList">
+            <li class="no-visitors">No visitors added</li>
+        </ul>
+    </div>
+</div>
+<script>
+let shifts = [];
+let visitors = [];
+let currentShift = null;
+let currentShiftKey = null;
+let currentViewShift = 'day';
+let shiftsVisible = true;
+let searchDate = '';
+// DOM elements
+const selectDay = document.getElementById('selectDay');
+const selectNight = document.getElementById('selectNight');
+const addShiftBtn = document.getElementById('addShiftBtn');
+const addShiftPanel = document.getElementById('addShiftPanel');
+const newShiftDate = document.getElementById('newShiftDate');
+const confirmAddShift = document.getElementById('confirmAddShift');
+const cancelAddShift = document.getElementById('cancelAddShift');
+const exportBtn = document.getElementById('exportBtn');
+const exportPanel = document.getElementById('exportPanel');
+const exportStart = document.getElementById('exportStart');
+const exportEnd = document.getElementById('exportEnd');
+const confirmExport = document.getElementById('confirmExport');
+const importBtn = document.getElementById('importBtn');
+const importPanel = document.getElementById('importPanel');
+const csvFile = document.getElementById('csvFile');
+const confirmImport = document.getElementById('confirmImport');
+const shiftsList = document.getElementById('shiftsList');
+const activeShiftInfo = document.getElementById('activeShiftInfo');
+const activeShiftText = document.getElementById('activeShiftText');
+const employeesSection = document.getElementById('employeesSection');
+const visitorFIO = document.getElementById('visitorFIO');
+const visitorIIN = document.getElementById('visitorIIN');
+const visitorActionButtons = document.getElementById('visitorActionButtons');
+const addVisitorBtn = document.getElementById('addVisitorBtn');
+const addDepartedBtn = document.getElementById('addDepartedBtn');
+const visitorList = document.getElementById('visitorList');
+const currentDateEl = document.getElementById('currentDate');
+const searchVisitor = document.getElementById('searchVisitor');
+const currentShiftHint = document.getElementById('currentShiftHint');
+const currentShiftHintText = document.getElementById('currentShiftHintText');
+const shiftsSection = document.getElementById('shiftsSection');
+const toggleArrow = document.getElementById('toggleArrow');
+const searchShiftDate = document.getElementById('searchShiftDate');
+
+function capitalizeWords(str) {
+    if (!str) return '';
+    return str.trim().replace(/\s+/g, ' ')
+        .split(' ')
+        .map(word => {
+            if (word.length === 0) return '';
+            return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+        })
+        .join(' ');
+}
+
+visitorFIO.addEventListener('blur', function() {
+    this.value = capitalizeWords(this.value);
+});
+visitorFIO.addEventListener('input', toggleActionButtons);
+visitorIIN.addEventListener('input', toggleActionButtons);
+
+function toggleActionButtons() {
+    const fio = visitorFIO.value.trim();
+    const iin = visitorIIN.value.trim();
+    const valid = fio.length > 0 && iin.length === 12 && /^\d{12}$/.test(iin);
+    visitorActionButtons.style.display = valid ? 'flex' : 'none';
+}
+
+function todayKey(){ const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+function parseDateInput(str) {
+    if (!str) return null;
+    str = str.trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
+    if (/^\d{1,2}\.\d{1,2}\.\d{4}$/.test(str)) {
+        const [dd, mm, yyyy] = str.split('.');
+        return `${yyyy}-${mm.padStart(2,'0')}-${dd.padStart(2,'0')}`;
+    }
+    return null;
+}
+function formatDate(ds){ const [y,m,d]=ds.split('-'); const date=new Date(y,m-1,d); return date.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}); }
+function getShiftKey(d,t){ return `${d}|||${t}`; }
+
+function updateCurrentDate(){
+    const now=new Date();
+    const opts={year:'numeric',month:'long',day:'numeric',weekday:'long'};
+    currentDateEl.textContent=now.toLocaleDateString('en-US',opts);
+}
+function updateCurrentShiftHint(){ currentShiftHintText.textContent = `Mode: ${currentViewShift==='day'?'Day':'Night'} shift`; }
+function getCurrentTime(){ return new Date().toTimeString().slice(0,5); }
+
+function minutesBetween(arrival, departure){
+    if(!arrival || !departure) return 0;
+    const [ah, am] = arrival.split(':').map(Number);
+    const [dh, dm] = departure.split(':').map(Number);
+    let total = (dh * 60 + dm) - (ah * 60 + am);
+    if(total < 0) total += 24 * 60;
+    return total;
+}
+function formatTime(minutes){
+    if(minutes===0) return '';
+    const h = Math.floor(minutes / 60);
+    const m = minutes % 60;
+    return `${h}h ${m}m`;
+}
+function formatTimeExport(minutes){
+    if(minutes===0) return '';
+    const h = Math.floor(minutes / 60);
+    const m = minutes % 60;
+    return `${h}:${m.toString().padStart(2,'0')}`;
+}
+
+visitorIIN.addEventListener('input', function(e) {
+    this.value = this.value.replace(/\D/g, '').slice(0,12);
+});
+
+function deleteShift(d, t){
+    if(!confirm('Delete shift? All visitors will be removed.')) return;
+    const k = getShiftKey(d, t);
+    shifts = shifts.filter(s => getShiftKey(s.date, s.shift) !== k);
+    visitors = visitors.filter(v => getShiftKey(v.date, v.shift) !== k);
+    saveShifts(); saveVisitors();
+    if(currentShiftKey === k) resetActiveShift();
+    renderShifts(); renderVisitors();
+}
+
+function setViewShift(type){
+    currentViewShift = type;
+    selectDay.classList.toggle('active-shift', type === 'day');
+    selectNight.classList.toggle('active-shift', type === 'night');
+    updateCurrentShiftHint();
+    searchShiftDate.value = '';
+    renderShifts();
+    if(currentShift && currentShift.shift !== type) resetActiveShift();
+}
+selectDay.addEventListener('click', () => setViewShift('day'));
+selectNight.addEventListener('click', () => setViewShift('night'));
+
+addShiftBtn.addEventListener('click', () => {
+    addShiftPanel.classList.add('active');
+    newShiftDate.value = todayKey();
+    newShiftDate.focus();
+});
+cancelAddShift.addEventListener('click', () => addShiftPanel.classList.remove('active'));
+confirmAddShift.addEventListener('click', () => {
+    const date = newShiftDate.value;
+    if(!date) { alert('Select a date'); return; }
+    const key = getShiftKey(date, currentViewShift);
+    if(shifts.some(s => getShiftKey(s.date, s.shift) === key)) {
+        alert('A shift for this date already exists');
+        return;
+    }
+    shifts.push({date, shift: currentViewShift});
+    saveShifts();
+    searchShiftDate.value = '';
+    renderShifts();
+    addShiftPanel.classList.remove('active');
+    activateShift(date, currentViewShift);
+});
+
+searchShiftDate.addEventListener('input', () => {
+    searchDate = searchShiftDate.value;
+    renderShifts();
+});
+
+function renderShifts(){
+    let list = shifts.filter(s => s.shift === currentViewShift);
+    if (searchDate) {
+        list = list.filter(s => s.date === searchDate);
+    }
+    if(!list.length){
+        shiftsList.innerHTML = '<li class="no-shifts">No shifts found</li>';
+        return;
+    }
+    list.sort((a,b) => b.date.localeCompare(a.date));
+    shiftsList.innerHTML = list.map(s => {
+        const k = getShiftKey(s.date, s.shift);
+        const a = currentShiftKey === k;
+        const c = visitors.filter(v => v.date === s.date && v.shift === s.shift).length;
+        const typeText = s.shift === 'day' ? 'Day' : 'Night';
+        return `<li class="shift-item ${a?'active':''}" onclick="toggleShift('${s.date}','${s.shift}')">
+            <div class="shift-date">${formatDate(s.date)}</div>
+            <div>
+                <span class="shift-type-text">${typeText}</span>
+                <span class="shift-count">${c} pers.</span>
+            </div>
+            <button class="btn-delete" onclick="event.stopPropagation();deleteShift('${s.date}','${s.shift}')" title="Delete shift">✖</button>
+        </li>`;
+    }).join('');
+}
+
+function toggleShift(d, t){
+    const k = getShiftKey(d, t);
+    if(currentShiftKey === k){ resetActiveShift(); }
+    else{ activateShift(d, t); }
+}
+
+function activateShift(d, t){
+    currentShift = {date: d, shift: t};
+    currentShiftKey = getShiftKey(d, t);
+    activeShiftText.textContent = `${formatDate(d)} — ${t==='day'?'Day':'Night'}`;
+    activeShiftInfo.style.display = 'block';
+    employeesSection.classList.add('active');
+    renderShifts(); loadVisitors(); renderVisitors(); searchVisitor.value = '';
+}
+
+function resetActiveShift(){
+    currentShift = null; currentShiftKey = null;
+    activeShiftInfo.style.display = 'none';
+    employeesSection.classList.remove('active');
+    visitorActionButtons.style.display = 'none';
+    renderShifts(); renderVisitors(); searchVisitor.value = '';
+    visitorFIO.value = '';
+    visitorIIN.value = '';
+}
+
+function addVisitor(){
+    if(!currentShift) return;
+    let fio = visitorFIO.value.trim();
+    const iin = visitorIIN.value.trim();
+    if(!fio) { alert('Enter visitor name'); return; }
+    fio = capitalizeWords(fio);
+    if(!iin || iin.length !== 12 || !/^\d{12}$/.test(iin)) { alert('IIN must contain exactly 12 digits'); return; }
+    const visitor = {
+        id: Date.now(),
+        fio,
+        iin,
+        date: currentShift.date,
+        shift: currentShift.shift,
+        arrival: getCurrentTime(),
+        departure: null,
+        manualDeparture: false
+    };
+    visitors.push(visitor);
+    saveVisitors(); renderVisitors(); renderShifts();
+    visitorFIO.value = '';
+    visitorIIN.value = '';
+    visitorActionButtons.style.display = 'none';
+    visitorFIO.focus();
+}
+
+function addDeparted(){
+    if(!currentShift) return;
+    let fio = visitorFIO.value.trim();
+    const iin = visitorIIN.value.trim();
+    if(!fio) { alert('Enter name'); return; }
+    if(!iin || iin.length !== 12 || !/^\d{12}$/.test(iin)) { alert('IIN must contain exactly 12 digits'); return; }
+    const visitor = {
+        id: Date.now(),
+        fio: capitalizeWords(fio),
+        iin,
+        date: currentShift.date,
+        shift: currentShift.shift,
+        arrival: null,
+        departure: getCurrentTime(),
+        manualDeparture: true
+    };
+    visitors.push(visitor);
+    saveVisitors(); renderVisitors(); renderShifts();
+    visitorFIO.value = '';
+    visitorIIN.value = '';
+    visitorActionButtons.style.display = 'none';
+    visitorFIO.focus();
+}
+
+function markDeparture(id){
+    if(!currentShift) return;
+    const visitor = visitors.find(v => v.id === id);
+    if(!visitor || visitor.departure) return;
+    visitor.departure = getCurrentTime();
+    saveVisitors();
+    renderVisitors();
+}
+
+function makeEditable(element, visitorId, field, format = null) {
+    const visitorIndex = visitors.findIndex(v => v.id === visitorId);
+    if (visitorIndex === -1) return;
+    const visitor = visitors[visitorIndex];
+    const currentValue = visitor[field] || '';
+    const displayValue = format === 'time'
+        ? (currentValue || '—')
+        : currentValue;
+    const input = document.createElement('input');
+    input.type = format === 'time' ? 'time' : 'text';
+    input.value = format === 'time' && currentValue ? currentValue : (format !== 'time' ? currentValue : '');
+    input.className = 'visitor-name editing';
+    input.style.width = 'auto';
+    input.style.minWidth = '80px';
+    input.style.fontSize = 'inherit';
+    input.style.padding = '2px 6px';
+    input.style.margin = '0';
+    const parent = element.parentElement;
+    parent.replaceChild(input, element);
+    input.focus();
+    const finishEdit = () => {
+        let newValue = input.value.trim();
+        let shouldDelete = false;
+        if (format === 'time') {
+            if (newValue === '') {
+                visitor[field] = null;
+            } else {
+                const timeRegex = /^([01]\d|2[0-3]):([0-5]\d)$/;
+                if (timeRegex.test(newValue)) {
+                    visitor[field] = newValue;
+                } else {
+                    visitor[field] = visitor[field] || null;
+                }
+            }
+        } else if (field === 'iin') {
+            newValue = newValue.replace(/\D/g, '').slice(0,12);
+            visitor[field] = newValue || '';
+        } else if (field === 'fio') {
+            if (newValue === '') {
+                shouldDelete = true;
+            } else {
+                visitor[field] = capitalizeWords(newValue);
+            }
+        }
+        if (shouldDelete) {
+            visitors.splice(visitorIndex, 1);
+        }
+        saveShifts();
+        saveVisitors();
+        renderVisitors();
+    };
+    input.addEventListener('blur', finishEdit);
+    input.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') finishEdit();
+    });
+}
+
+function toggleVisitorCard(event) {
+    if (!currentShift) return;
+    const li = event.currentTarget;
+    const visitorId = parseInt(li.dataset.id, 10);
+    const visitor = visitors.find(v => v.id === visitorId);
+    if (!visitor) return;
+    const hasDeparture = visitor.departure || visitor.manualDeparture;
+    if (hasDeparture) return;
+    const opened = li.classList.contains('opened');
+    document.querySelectorAll('.visitor-item.opened').forEach(it => {
+        it.classList.remove('opened');
+        const b = it.querySelector('.btn-departure');
+        if (b && !b.classList.contains('done')) b.style.display = 'none';
+    });
+    if (!opened) {
+        li.classList.add('opened');
+        const btn = li.querySelector('.btn-departure');
+        if (btn && !btn.classList.contains('done')) {
+            btn.style.display = 'inline-block';
+        }
+    } else {
+        li.classList.remove('opened');
+        const btn = li.querySelector('.btn-departure');
+        if (btn && !btn.classList.contains('done')) {
+            btn.style.display = 'none';
+        }
+    }
+}
+
+function renderVisitors(){
+    if(!currentShift){
+        visitorList.innerHTML = '<li class="no-visitors">Select a shift</li>';
+        return;
+    }
+    let list = visitors.filter(v => v.date === currentShift.date && v.shift === currentShift.shift);
+    const q = searchVisitor.value.trim().toLowerCase();
+    if(q) {
+        list = list.filter(v =>
+            v.fio.toLowerCase().includes(q) ||
+            v.iin.includes(q)
+        );
+    }
+    if(!list.length){
+        const msg = q ? 'Not found' : 'No visitors added';
+        visitorList.innerHTML = `<li class="no-visitors">${msg}</li>`;
+        return;
+    }
+    list.sort((a,b) => {
+        if (a.manualDeparture && !b.manualDeparture) return 1;
+        if (!a.manualDeparture && b.manualDeparture) return -1;
+        if(!a.departure && b.departure) return -1;
+        if(a.departure && !b.departure) return 1;
+        return 0;
+    });
+    visitorList.innerHTML = list.map((v, index) => {
+        const formattedFIO = capitalizeWords(v.fio);
+        const arrivalDisplay = v.arrival || '—';
+        const departureDisplay = v.departure || '—';
+        const timeLabel = (v.arrival && v.departure)
+            ? ` | On site: ${formatTime(minutesBetween(v.arrival, v.departure))}`
+            : '';
+        const isDone = v.departure || v.manualDeparture;
+        const btnClass = isDone ? 'done' : '';
+        const btnText = isDone
+            ? `Departed${v.departure ? ' at ' + v.departure : ''}`
+            : 'Mark Departure';
+        const departedClass = isDone ? ' visitor-departed' : '';
+        return `
+            <li class="visitor-item${departedClass}" data-id="${v.id}">
+                <div class="visitor-header">
+                    <div>
+                        <div class="visitor-name">${index + 1}. ${formattedFIO}</div>
+                        <div class="visitor-iin">IIN: <span>${v.iin || '—'}</span></div>
+                        <div class="visitor-times">
+                            Arrived: <span data-field="arrival">${arrivalDisplay}</span> |
+                            Departed: <span data-field="departure">${departureDisplay}</span>
+                            ${timeLabel}
+                        </div>
+                    </div>
+                    <button class="btn btn-departure ${btnClass}"
+                        ${!isDone ? 'onclick="markDeparture('+v.id+'); return false;"' : 'disabled'}>
+                        ${btnText}
+                    </button>
+                </div>
+            </li>`;
+    }).join('');
+}
+
+function toggleExportPanel(){
+    const v = exportPanel.style.display === 'block';
+    exportPanel.style.display = v ? 'none' : 'block';
+    if(!v){
+        const end = new Date();
+        const start = new Date();
+        start.setDate(end.getDate() - 7);
+        exportStart.value = start.toISOString().split('T')[0];
+        exportEnd.value = end.toISOString().split('T')[0];
+    }
+}
+
+function exportToExcel(){
+    const s = exportStart.value; const e = exportEnd.value;
+    if(!s || !e || s > e){ alert('Check dates'); return; }
+    const fs = shifts.filter(x => x.date >= s && x.date <= e);
+    const fv = visitors.filter(x => x.date >= s && x.date <= e);
+    const data = [['Date','Shift','Full Name','IIN','Arrived','Departed','Time on Site']];
+    fs.forEach(shift => {
+        const vs = fv.filter(x => x.date === shift.date && x.shift === shift.shift);
+        if(vs.length === 0){
+            data.push([shift.date, shift.shift === 'day' ? 'Day' : 'Night', '', '', '', '', '']);
+        } else {
+            vs.forEach((v, i) => {
+                const totalMin = minutesBetween(v.arrival, v.departure);
+                const real = formatTimeExport(totalMin);
+                data.push([
+                    i === 0 ? shift.date : '',
+                    i === 0 ? (shift.shift === 'day' ? 'Day' : 'Night') : '',
+                    capitalizeWords(v.fio),
+                    v.iin,
+                    v.arrival || '—',
+                    v.departure || '',
+                    real
+                ]);
+            });
+        }
+    });
+    const csv = data.map(r => r.map(c => `"${c}"`).join(',')).join('\n');
+    const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = `Checkpoint_Log_${s}_to_${e}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    exportPanel.style.display = 'none';
+}
+
+function toggleImportPanel(){
+    const v = importPanel.style.display === 'block';
+    importPanel.style.display = v ? 'none' : 'block';
+    if (v) {
+        csvFile.value = '';
+    }
+}
+
+function parseCSV(str) {
+    const rows = [];
+    let current = '';
+    let inQuotes = false;
+    for (let i = 0; i < str.length; i++) {
+        const c = str[i];
+        if (c === '"' && !inQuotes) {
+            inQuotes = true;
+        } else if (c === '"' && inQuotes && str[i + 1] === '"') {
+            current += '"';
+            i++;
+        } else if (c === '"' && inQuotes) {
+            inQuotes = false;
+        } else if ((c === '\n' || (c === '\r' && str[i + 1] === '\n')) && !inQuotes) {
+            if (c === '\r') i++;
+            rows.push(current);
+            current = '';
+        } else if (c === '\r' && !inQuotes) {
+            rows.push(current);
+            current = '';
+        } else if (c === ',' && !inQuotes) {
+            current += c;
+        } else {
+            current += c;
+        }
+    }
+    if (current !== '') rows.push(current);
+    return rows.map(row => {
+        const cells = [];
+        let cell = '';
+        let inQ = false;
+        for (let j = 0; j < row.length; j++) {
+            const ch = row[j];
+            if (ch === '"' && !inQ) {
+                inQ = true;
+            } else if (ch === '"' && inQ && row[j + 1] === '"') {
+                cell += '"';
+                j++;
+            } else if (ch === '"' && inQ) {
+                inQ = false;
+            } else if (ch === ',' && !inQ) {
+                cells.push(cell.trim());
+                cell = '';
+            } else {
+                cell += ch;
+            }
+        }
+        cells.push(cell.trim());
+        return cells.map(c => c.replace(/^"(.*)"$/, '$1'));
+    });
+}
+
+function importFromCSV() {
+    const file = csvFile.files[0];
+    if (!file) {
+        alert('Select a CSV file');
+        return;
+    }
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const text = e.target.result;
+        const lines = parseCSV(text);
+        if (lines.length < 2) {
+            alert('File is empty or contains only header');
+            return;
+        }
+        const headers = lines[0];
+        const idxDate = headers.indexOf('Date');
+        const idxShift = headers.indexOf('Shift');
+        const idxFIO = headers.indexOf('Full Name');
+        const idxIIN = headers.indexOf('IIN');
+        const idxArrival = headers.indexOf('Arrived');
+        const idxDeparture = headers.indexOf('Departed');
+        if ([idxDate, idxShift, idxFIO, idxIIN].some(i => i === -1)) {
+            alert('Invalid CSV format: required columns missing');
+            return;
+        }
+        const newVisitors = [];
+        for (let i = 1; i < lines.length; i++) {
+            const row = lines[i];
+            if (row.length <= Math.max(idxDate, idxShift, idxFIO, idxIIN)) continue;
+            const rawDate = row[idxDate];
+            const shiftStr = row[idxShift];
+            const fio = row[idxFIO];
+            const iin = (row[idxIIN] || '').toString().replace(/\D/g, '');
+            const date = parseDateInput(rawDate);
+            if (!date) continue;
+            const shift = shiftStr.toLowerCase().includes('night') ? 'night' : 'day';
+            const arrival = row[idxArrival] || null;
+            const departure = row[idxDeparture] || null;
+            const isValidTime = (t) => t && /^\d{1,2}:\d{2}$/.test(t);
+            const visitor = {
+                id: Date.now() + i,
+                fio: capitalizeWords(fio),
+                iin: iin.length === 12 ? iin : '',
+                date,
+                shift,
+                arrival: isValidTime(arrival) ? arrival : null,
+                departure: isValidTime(departure) ? departure : null,
+                manualDeparture: (!arrival || !isValidTime(arrival)) && isValidTime(departure)
+            };
+            if (visitor.iin.length === 12) {
+                newVisitors.push(visitor);
+                if (!shifts.some(s => s.date === date && s.shift === shift)) {
+                    shifts.push({ date, shift });
+                }
+            }
+        }
+        if (newVisitors.length === 0) {
+            alert('No valid records to import (check IIN — must be 12 digits)');
+            return;
+        }
+        visitors.push(...newVisitors);
+        saveShifts();
+        saveVisitors();
+        renderShifts();
+        if (currentShift) {
+            renderVisitors();
+        }
+        alert(`Imported ${newVisitors.length} visitors`);
+        importPanel.style.display = 'none';
+        csvFile.value = '';
+    };
+    reader.readAsText(file, 'utf-8');
+}
+
+function saveShifts(){ localStorage.setItem('shifts', JSON.stringify(shifts)); }
+function saveVisitors(){
+    const normalized = visitors.map(v => ({...v, fio: capitalizeWords(v.fio)}));
+    localStorage.setItem('visitors', JSON.stringify(normalized));
+}
+function loadShifts(){
+    const s = localStorage.getItem('shifts');
+    if(s) shifts = JSON.parse(s);
+}
+function loadVisitors(){
+    const v = localStorage.getItem('visitors');
+    if(v) {
+        visitors = JSON.parse(v);
+        visitors.forEach(vis => {
+            vis.fio = capitalizeWords(vis.fio);
+            if (vis.arrival === null && vis.departure) {
+                vis.manualDeparture = true;
+            }
+        });
+    }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    updateCurrentDate(); updateCurrentShiftHint();
+    loadShifts(); loadVisitors();
+    setViewShift('day');
+    exportBtn.addEventListener('click', toggleExportPanel);
+    confirmExport.addEventListener('click', exportToExcel);
+    importBtn.addEventListener('click', toggleImportPanel);
+    confirmImport.addEventListener('click', importFromCSV);
+    addVisitorBtn.addEventListener('click', addVisitor);
+    addDepartedBtn.addEventListener('click', addDeparted);
+    visitorFIO.addEventListener('keypress', e => { if(e.key === 'Enter') addVisitor(); });
+    visitorIIN.addEventListener('keypress', e => { if(e.key === 'Enter') addVisitor(); });
+    searchVisitor.addEventListener('input', renderVisitors);
+    currentShiftHint.addEventListener('click', () => {
+        shiftsVisible = !shiftsVisible;
+        shiftsSection.classList.toggle('hidden', !shiftsVisible);
+        toggleArrow.textContent = shiftsVisible ? '↑' : '↓';
+        if (!shiftsVisible) {
+            searchShiftDate.value = '';
+            renderShifts();
+        }
+    });
+    setInterval(() => {
+        updateCurrentDate();
+        renderVisitors();
+    }, 60000);
+    visitorFIO.focus();
+    visitorList.addEventListener('click', (e) => {
+        const item = e.target.closest('.visitor-item');
+        if (item && !e.target.closest('.btn-departure')) {
+            toggleVisitorCard({ currentTarget: item });
+        }
+    });
+    visitorList.addEventListener('dblclick', (e) => {
+        const nameEl = e.target.closest('.visitor-name');
+        const iinEl = e.target.closest('.visitor-iin');
+        const timeEl = e.target.closest('[data-field]');
+        if (nameEl || iinEl || timeEl) {
+            const item = e.target.closest('.visitor-item');
+            if (!item) return;
+            const visitorId = parseInt(item.dataset.id, 10);
+            if (nameEl) {
+                makeEditable(nameEl, visitorId, 'fio');
+            } else if (iinEl) {
+                const iinSpan = iinEl.querySelector('span');
+                if (iinSpan) makeEditable(iinSpan, visitorId, 'iin');
+            } else if (timeEl) {
+                const field = timeEl.dataset.field;
+                if (field === 'arrival' || field === 'departure') {
+                    makeEditable(timeEl, visitorId, field, 'time');
+                }
+            }
+        }
+    });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Checkpoint Log - Documentation</title>
+  <style>
+    :root {
+      --primary: #3498db;
+      --dark: #2c3e50;
+      --success: #27ae60;
+      --warning: #e67e22;
+      --gray: #95a5a6;
+      --light: #f8f9fa;
+      --border: #e0e0e6;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      background: #f0f2f5;
+      color: #333;
+      line-height: 1.6;
+      margin: 0;
+      padding: 0;
+    }
+    .container {
+      max-width: 960px;
+      margin: 40px auto;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+      overflow: hidden;
+    }
+    header {
+      background: linear-gradient(135deg, var(--dark), #1a252f);
+      color: #fff;
+      padding: 40px 20px;
+      text-align: center;
+    }
+    header h1 {
+      margin: 0 0 10px;
+      font-size: 2.4rem;
+    }
+    header p {
+      opacity: 0.9;
+      font-size: 1.1rem;
+    }
+    .badge {
+      display: inline-block;
+      background: var(--success);
+      color: #fff;
+      padding: 6px 14px;
+      border-radius: 30px;
+      font-size: 0.85rem;
+      margin-top: 12px;
+    }
+    nav {
+      background: #34495e;
+      padding: 15px 0;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    nav ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+    nav a {
+      color: #fff;
+      text-decoration: none;
+      font-weight: 600;
+      padding: 8px 0;
+      border-bottom: 3px solid transparent;
+      transition: all 0.3s;
+    }
+    nav a:hover, nav a.active {
+      border-color: var(--primary);
+    }
+    section {
+      padding: 40px 30px;
+    }
+    h2 {
+      color: var(--dark);
+      border-bottom: 3px solid var(--primary);
+      padding-bottom: 10px;
+      margin-top: 0;
+    }
+    h3 {
+      color: var(--dark);
+      margin-top: 30px;
+    }
+    ul.features {
+      background: var(--light);
+      padding: 20px 30px;
+      border-radius: 10px;
+      border-left: 5px solid var(--primary);
+    }
+    pre {
+      background: #2c3e50;
+      color: #f1f1f1;
+      padding: 15px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.95rem;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 20px 0;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 12px;
+      text-align: left;
+    }
+    th {
+      background: var(--primary);
+      color: #fff;
+    }
+    footer {
+      background: var(--dark);
+      color: #ccc;
+      text-align: center;
+      padding: 25px;
+      font-size: 0.9rem;
+    }
+    .screenshot {
+      max-width: 100%;
+      border-radius: 10px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+      margin: 20px 0;
+    }
+    .note {
+      background: #fff3cd;
+      border-left: 5px solid #ffeaa7;
+      padding: 15px;
+      border-radius: 0 8px 8px 0;
+      margin: 20px 0;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>Checkpoint Log</h1>
+    <p>Visitor Registration System with Day & Night Shifts</p>
+    <div class="badge">Version 1.0.0 &nbsp;•&nbsp; Updated November 2025</div>
+  </header>
+
+  <nav>
+    <ul>
+      <li><a href="#introduction">Introduction</a></li>
+      <li><a href="#features">Features</a></li>
+      <li><a href="#installation">Installation</a></li>
+      <li><a href="#usage">How to Use</a></li>
+      <li><a href="#export-import">Export & Import</a></li>
+	  <li><a href="#single-file">Mobile & Offline Version (Single File)</a></li>
+      <li><a href="#support">Support</a></li>
+      <li><a href="#credits">Credits & License</a></li>
+    </ul>
+  </nav>
+
+  <section id="introduction">
+    <h2>Introduction</h2>
+    <p><strong>Checkpoint Log</strong> is a lightweight, fully client-side web application designed for security checkpoints, warehouses, construction sites, and any facility that requires simple and reliable visitor registration during day and night shifts.</p>
+    <p><strong>No server, no database, no internet required after download.</strong> All data is securely stored in the browser using <code>localStorage</code>.</p>
+    <img src="../preview/preview.jpg" alt="Checkpoint Log Preview" class="screenshot">
+  </section>
+
+  <section id="features">
+    <h2>Key Features</h2>
+    <ul class="features">
+      <li>Dual-shift support: Day & Night</li>
+      <li>Automatic capitalization of full names (ФИО)</li>
+      <li>Kazakhstan IIN validation (12-digit numeric ID)</li>
+      <li>Real-time arrival/departure tracking with duration calculation</li>
+      <li>Search visitors by name or IIN</li>
+      <li>Double-click to edit name, IIN, or time</li>
+      <li>Export any date range to CSV (Excel compatible)</li>
+      <li>Import from previously exported CSV files</li>
+      <li>Fully responsive – works perfectly on phones and tablets</li>
+      <li>100% offline – pure HTML, CSS, JavaScript</li>
+      <li>No external dependencies</li>
+    </ul>
+  </section>
+
+  <section id="installation">
+    <h2>Installation</h2>
+    <p>No installation required!</p>
+    <ol>
+      <li>Download and unzip the package</li>
+      <li>Open <code>index.html</code> in any modern browser (Chrome, Firefox, Edge, Safari)</li>
+      <li>Start using immediately – no setup needed</li>
+    </ol>
+    <p>Works offline on desktop and mobile devices.</p>
+  </section>
+
+  <section id="usage">
+    <h2>How to Use</h2>
+
+    <h3>1. Create a Shift</h3>
+    <p>Click <strong>“Add Shift”</strong> → choose date → confirm. The shift will be created and activated.</p>
+
+    <h3>2. Register a Visitor (Arrival)</h3>
+    <p>Enter Full Name and 12-digit IIN → click <strong>“Add Visitor”</strong>. Arrival time is recorded automatically.</p>
+
+    <h3>3. Register a Departed Visitor</h3>
+    <p>Use <strong>“Add Departed”</strong> for visitors who left before being logged in.</p>
+
+    <h3>4. Mark Departure</h3>
+    <p>Tap a visitor card → click <strong>“Mark Departure”</strong>. Time on site is calculated automatically.</p>
+
+    <h3>5. Edit Records</h3>
+    <p>Double-click any name, IIN, or time field to edit. Press Enter to save, Esc to cancel.</p>
+
+    <h3>6. Search & Navigate</h3>
+    <p>Use the search box to filter visitors and the date picker to find past shifts.</p>
+  </section>
+
+  <section id="export-import">
+    <h2>Export & Import Data</h2>
+
+    <h3>Export to CSV</h3>
+    <p>Click <strong>Export</strong> → select date range → download Excel-compatible CSV file.</p>
+    <p>File includes: Date, Shift, Full Name, IIN, Arrived, Departed, Time on Site.</p>
+
+    <h3>Import from CSV</h3>
+    <p>Click <strong>Import</strong> → select a previously exported CSV file → data will be restored.</p>
+
+    <div class="note">
+      <strong>Important:</strong> CSV must contain exact headers: <code>Date, Shift, Full Name, IIN, Arrived, Departed</code><br>
+      IIN must be exactly 12 digits. Date format: YYYY-MM-DD or DD.MM.YYYY
+    </div>
+  </section>
+  
+<section id="single-file">
+  <h2>Mobile & Offline Version (Single File)</h2>
+  <p>We've included a special <strong>single-file version</strong> that works perfectly on Android phones, tablets, and any device — even without internet and without file system restrictions.</p>
+  <p>Just copy <code>checkpoint-log-mobile-ready(single-file-version).html</code> to your phone and open it in any browser. All styles and scripts are embedded — no external files needed!</p>
+  <div class="note">
+    <strong>Perfect for:</strong> security guards, warehouse workers, construction site supervisors who use the app directly from their phone.
+  </div>
+</section>
+
+  <section id="support">
+    <h2>Support</h2>
+    <p>If you need help or found a bug, please contact me via the Envato item comments or directly through my profile.</p>
+    <p>I usually reply within 24–48 hours.</p>
+  </section>
+
+  <section id="credits">
+    <h2>Credits & License</h2>
+    <p>© 2025 All rights reserved.</p>
+    <p>This item is sold exclusively on <strong>CodeCanyon</strong> under the <strong>Envato Regular License</strong> and <strong>Extended License</strong>.</p>
+    <p>No external libraries used – only vanilla JavaScript, HTML5, and CSS3.</p>
+  </section>
+</div>
+
+<footer>
+  Thank you for purchasing Checkpoint Log! <br>
+  If you like this item, please don't forget to rate it on CodeCanyon
+</footer>
+
+</body>
+</html>

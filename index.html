@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Checkpoint Log - Visitor Registration System</title>
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Checkpoint Log</h1>
+      <div class="current-date" id="currentDate">Loading...</div>
+    </header>
+
+    <div class="shift-controls">
+      <button id="selectDay" class="btn btn-day" aria-label="Switch to day shift">Day</button>
+      <button id="selectNight" class="btn btn-night" aria-label="Switch to night shift">Night</button>
+      <button id="addShiftBtn" class="btn btn-create" aria-label="Add new shift">Add Shift</button>
+      <button id="exportBtn" class="btn btn-export" aria-label="Export data to CSV">Export</button>
+      <button id="importBtn" class="btn btn-import" aria-label="Import data from CSV">Import</button>
+    </div>
+
+    <div id="addShiftPanel" class="add-shift-panel">
+      <div class="date-input-group">
+        <label for="newShiftDate">Date</label>
+        <input type="date" id="newShiftDate" />
+        <div class="btn-group">
+          <button id="confirmAddShift" class="btn btn-confirm" aria-label="Confirm adding new shift">Confirm</button>
+          <button id="cancelAddShift" class="btn btn-warning" aria-label="Cancel adding shift">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="exportPanel" class="export-panel">
+      <div class="export-dates">
+        <div class="date-group">
+          <label for="exportStart">From</label>
+          <input type="date" id="exportStart" />
+        </div>
+        <div class="date-group">
+          <label for="exportEnd">To</label>
+          <input type="date" id="exportEnd" />
+        </div>
+      </div>
+      <div class="btn-group">
+        <button id="confirmExport" class="btn btn-confirm" aria-label="Export selected date range to CSV">Export</button>
+      </div>
+    </div>
+
+    <div id="importPanel" class="import-panel">
+      <div class="import-instructions">Select a CSV file to import:</div>
+      <input type="file" id="csvFile" accept=".csv" aria-label="Choose CSV file to import" />
+      <div class="btn-group">
+        <button id="confirmImport" class="btn btn-confirm" aria-label="Import selected CSV file">Import</button>
+      </div>
+    </div>
+
+    <div id="currentShiftHint" class="current-shift-hint" aria-label="Toggle shift list visibility">
+      <div class="current-shift-hint-text" id="currentShiftHintText">Mode: Day shift</div>
+      <div class="toggle-arrow" id="toggleArrow">↑</div>
+    </div>
+
+    <div id="shiftsSection" class="shifts-section">
+      <div class="search-shift">
+        <input type="date" id="searchShiftDate" placeholder="Search by date" aria-label="Search shifts by date" />
+      </div>
+      <ul id="shiftsList" class="shifts-list">
+        <li class="no-shifts">No shifts found</li>
+      </ul>
+    </div>
+
+    <div id="activeShiftInfo" class="active-shift-info" role="status">
+      Active shift: <span id="activeShiftText">—</span>
+    </div>
+
+    <div id="employeesSection" class="employees-section">
+      <div class="add-visitor">
+        <div class="visitor-input-group">
+          <div class="visitor-row">
+            <input type="text" id="visitorFIO" placeholder="Full name (ФИО)" aria-label="Visitor full name" />
+            <input type="text" id="visitorIIN" placeholder="IIN (12 digits)" maxlength="12" aria-label="Visitor IIN, 12 digits" />
+          </div>
+          <div class="btn-group" id="visitorActionButtons" style="display: none;">
+            <button id="addVisitorBtn" class="btn btn-create" aria-label="Register new visitor arrival">Add Visitor</button>
+            <button id="addDepartedBtn" class="btn btn-warning" aria-label="Register departed visitor">Add Departed</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="search-visitor">
+        <input type="text" id="searchVisitor" placeholder="Search visitor by name or IIN" aria-label="Search visitors" />
+      </div>
+
+      <ul id="visitorList" class="visitor-list">
+        <li class="no-visitors">Select a shift</li>
+      </ul>
+    </div>
+  </div>
+
+  <script src="assets/js/main.js"></script>
+</body>
+</html>
